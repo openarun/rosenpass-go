@@ -86,7 +86,7 @@ TOML `[api]` with `listen_path`, `listen_fd`, `stream_fd`. Handlers: Ping, Suppl
 
 ## Known gaps
 
-- Windows McEliece stub not generated yet (`zz_windows_*`)
+- Windows McEliece: link stub only (`stub_windows.go`); no real `zz_windows_*` crypto yet
 - Windows PSK: named pipe preferred; temp-file fallback remains if pipe setup fails
 - Manpage / shell completions
 - Interop script not wired into CI by default

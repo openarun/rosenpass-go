@@ -34,7 +34,8 @@ jobs:
           CGO_ENABLED: "0"
         run: go test ./...
 
-  # Windows needs zz_windows_*.go (not generated yet — /dev/urandom RNG in csrc).
+  # Full McEliece on Windows needs zz_windows_*.go (csrc RNG still /dev/urandom).
+  # stub_windows.go only supplies link symbols so keyfile/config compile; crypto ops fail.
   test-windows-partial:
     name: test (windows partial)
     runs-on: windows-latest
@@ -44,7 +45,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Pure-Go packages without McEliece
+      - name: Pure-Go packages (McEliece crypto stubbed)
         env:
           CGO_ENABLED: "0"
         run: >
