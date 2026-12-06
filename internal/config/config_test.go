@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -125,20 +126,42 @@ func TestParseErrors(t *testing.T) {
 	}
 }
 
+func testHome(t *testing.T) string {
+	t.Helper()
+	// Windows UserHomeDir uses USERPROFILE (HOME is ignored); Unix uses HOME.
+	if runtime.GOOS == "windows" {
+		t.Setenv("USERPROFILE", `C:\home\dummy`)
+	} else {
+		t.Setenv("HOME", "/home/dummy")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		t.Fatalf("UserHomeDir: %q %v", home, err)
+	}
+	return strings.TrimRight(home, "/")
+}
+
 func TestResolveTilde(t *testing.T) {
-	t.Setenv("HOME", "/home/dummy")
-	for in, want := range map[string]string{
-		"~/foo.toml":     "/home/dummy/foo.toml",
-		"~//foo":         "/home/dummy/foo",
-		"~/../other/foo": "/home/dummy/../other/foo",
-		"~":              "/home/dummy",
+	home := testHome(t)
+	cases := map[string]string{
+		"~/foo.toml":     home + "/foo.toml",
+		"~//foo":         home + "/foo",
+		"~/../other/foo": home + "/../other/foo",
+		"~":              home,
 		"~foo/bar":       "~foo/bar",
 		".~/foo":         ".~/foo",
-		"/~/foo.toml":    "/~/foo.toml",
-		`~\foo`:          `~\foo`,
 		"relative/path":  "relative/path",
 		"":               "",
-	} {
+	}
+	if runtime.GOOS == "windows" {
+		// Backslash is a separator: ~\foo expands. Absolute paths stay put.
+		cases[`~\foo`] = home + "/foo"
+		cases[`C:\~/foo.toml`] = `C:\~/foo.toml`
+	} else {
+		cases[`~\foo`] = `~\foo`
+		cases["/~/foo.toml"] = "/~/foo.toml"
+	}
+	for in, want := range cases {
 		got, err := ResolveTilde(in)
 		if err != nil || got != want {
 			t.Errorf("ResolveTilde(%q) = %q, %v; want %q", in, got, err, want)
@@ -147,7 +170,7 @@ func TestResolveTilde(t *testing.T) {
 }
 
 func TestLoadResolvesTilde(t *testing.T) {
-	t.Setenv("HOME", "/home/dummy")
+	home := testHome(t)
 	path := filepath.Join(t.TempDir(), "c.toml")
 	os.WriteFile(path, []byte(`
 public_key = "~/pk"
@@ -163,8 +186,8 @@ key_out = "~/out"
 		t.Fatal(err)
 	}
 	p := c.Peers[0]
-	if c.Keypair.PublicKey != "/home/dummy/pk" || p.PublicKey != "/home/dummy/peer" ||
-		*p.PreSharedKey != "/home/dummy/psk" || *p.KeyOut != "/home/dummy/out" || c.ConfigFilePath != path {
+	if c.Keypair.PublicKey != home+"/pk" || p.PublicKey != home+"/peer" ||
+		*p.PreSharedKey != home+"/psk" || *p.KeyOut != home+"/out" || c.ConfigFilePath != path {
 		t.Fatalf("not resolved: %+v %+v", c.Keypair, p)
 	}
 }
