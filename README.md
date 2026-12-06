@@ -94,4 +94,6 @@ TOML `[api]` with `listen_path`, `listen_fd`, `stream_fd`. Handlers: Ping, Suppl
 
 ## License
 
-McEliece `csrc/`: PQClean / liboqs Round 3 (oqs-sys 0.8.0). Generated Go + wrappers: same intent as Rosenpass upstream.
+MIT. See [LICENSE](LICENSE).
+
+McEliece `csrc/`: PQClean / liboqs Round 3 (oqs-sys 0.8.0). Generated Go + wrappers follow that provenance.
