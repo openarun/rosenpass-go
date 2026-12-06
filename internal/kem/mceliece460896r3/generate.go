@@ -1,0 +1,7 @@
+package mceliece460896r3
+
+//go:generate sh -c "cd csrc && GOOS=darwin GOARCH=arm64 ccgo --package-name=mceliece460896r3 -o ../zz_darwin_arm64.go aes.c aes256ctr.c benes.c bm.c controlbits.c decrypt.c encrypt.c fft.c fft_tr.c fips202.c gf.c operations.c pk_gen.c randombytes.c sk_gen.c transpose.c util.c vec.c"
+//go:generate sh -c "cd csrc && GOOS=darwin GOARCH=amd64 ccgo --package-name=mceliece460896r3 -o ../zz_darwin_amd64.go aes.c aes256ctr.c benes.c bm.c controlbits.c decrypt.c encrypt.c fft.c fft_tr.c fips202.c gf.c operations.c pk_gen.c randombytes.c sk_gen.c transpose.c util.c vec.c"
+//go:generate sh -c "cd csrc && GOOS=linux GOARCH=amd64 ccgo --package-name=mceliece460896r3 -o ../zz_linux_amd64.go aes.c aes256ctr.c benes.c bm.c controlbits.c decrypt.c encrypt.c fft.c fft_tr.c fips202.c gf.c operations.c pk_gen.c randombytes.c sk_gen.c transpose.c util.c vec.c"
+//go:generate sh -c "cd csrc && GOOS=linux GOARCH=arm64 ccgo --package-name=mceliece460896r3 -o ../zz_linux_arm64.go aes.c aes256ctr.c benes.c bm.c controlbits.c decrypt.c encrypt.c fft.c fft_tr.c fips202.c gf.c operations.c pk_gen.c randombytes.c sk_gen.c transpose.c util.c vec.c"
+//go:generate sh -c "cd csrc && GOOS=freebsd GOARCH=amd64 ccgo --package-name=mceliece460896r3 -o ../zz_freebsd_amd64.go aes.c aes256ctr.c benes.c bm.c controlbits.c decrypt.c encrypt.c fft.c fft_tr.c fips202.c gf.c operations.c pk_gen.c randombytes.c sk_gen.c transpose.c util.c vec.c"
